@@ -157,3 +157,18 @@ let n = 0, nb = 0;
 for (let x = -100; x < 100; x++) for (let z = -100; z < 100; z++) { if (M.isSlimeChunkJava(s, x, z)) n++; if (M.isSlimeChunkBedrock(x, z)) nb++; }
 ok("about 1 in 10 java", Math.abs(n / 40000 - 0.1) < 0.01);
 ok("about 1 in 10 bedrock", Math.abs(nb / 40000 - 0.1) < 0.01);
+
+// ---- Stack calculator (every number on the page)
+let st = M.storage(10000, 64);
+eq("10k cobble stacks", st.stacks, 156); eq("10k rest", st.rest, 16); eq("10k slots", st.slots, 157);
+eq("10k shulkers full", st.shulkersFull, 5); eq("10k shulker left", st.shulkerSlotsLeft, 22); eq("10k shulkers", st.shulkers, 6);
+eq("10k double chests", st.doubleChests, 3); eq("10k inventories", st.inventories, 5);
+eq("10k shulker equivalent", Math.round(st.shulkerEquivalent * 100) / 100, 5.79);
+eq("shulker of 64s", 27 * 64, 1728); eq("double chest of 64s", 54 * 64, 3456);
+eq("double chest of shulkers", 54 * 27 * 64, 93312); eq("inventory of 64s", 36 * 64, 2304);
+st = M.storage(100, 16);
+eq("100 pearls stacks", st.stacks, 6); eq("100 pearls rest", st.rest, 4); eq("100 pearls slots", st.slots, 7);
+st = M.storage(3, 1);
+eq("3 swords slots", st.slots, 3);
+eq("0 items", M.storage(0, 64).slots, 0); eq("exact shulker", M.storage(1728, 64).shulkers, 1);
+eq("one over shulker", M.storage(1729, 64).shulkers, 2);
