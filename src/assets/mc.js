@@ -326,6 +326,20 @@
     return { stacks: Math.floor(n / 64), rest: n % 64, shulkers: n / (64 * 27) };
   }
 
+  // Storage for a number of items: stacks, slots, shulker boxes, chests.
+  // A shulker box and a single chest hold 27 slots, a double chest 54, the
+  // player's main inventory 36 (hotbar included, armour and off-hand not).
+  function storage(n, stackSize) {
+    n = Math.max(0, Math.floor(n || 0)); stackSize = stackSize || 64;
+    var full = Math.floor(n / stackSize), rest = n % stackSize, slots = full + (rest ? 1 : 0);
+    return {
+      items: n, stackSize: stackSize, stacks: full, rest: rest, slots: slots,
+      shulkersFull: Math.floor(slots / 27), shulkerSlotsLeft: slots % 27,
+      shulkers: Math.ceil(slots / 27), chests: Math.ceil(slots / 27), doubleChests: Math.ceil(slots / 54),
+      inventories: Math.ceil(slots / 36), shulkerEquivalent: n / (stackSize * 27)
+    };
+  }
+
   // ---------------------------------------------------------------- Slime chunks
   // BigInt is built at run time (no 1n literals) so an old browser without it
   // still loads every other tool on the page.
@@ -402,7 +416,7 @@
     ENCHANTS: ENCHANTS, ITEMS: ITEMS, CONFLICTS: CONFLICTS, conflicts: conflicts, priorWork: priorWork,
     enchantOrder: enchantOrder, levelsToPoints: levelsToPoints, TOO_EXPENSIVE: TOO_EXPENSIVE,
     ellipse: ellipse, outline: outline, countBlocks: countBlocks, sphereLayer: sphereLayer,
-    sphereCount: sphereCount, stacks: stacks,
+    sphereCount: sphereCount, stacks: stacks, storage: storage,
     JavaRandom: JavaRandom, parseSeed: parseSeed, chunkOf: chunkOf,
     isSlimeChunkJava: isSlimeChunkJava, isSlimeChunkBedrock: isSlimeChunkBedrock, mtFirst: mtFirst
   };

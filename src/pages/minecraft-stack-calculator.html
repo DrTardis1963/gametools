@@ -1,0 +1,94 @@
+<!--{"title": "Minecraft Stack Calculator: Items to Stacks, Shulker Boxes and Chests", "short": "Stack calculator", "description": "Minecraft stack calculator: turn an item count into stacks, inventory slots, shulker boxes and double chests, for 64, 16 or 1 per stack.", "card": "How many stacks, shulker boxes and double chests an item count fills.", "game": "Minecraft", "order": 6}-->
+<h1>Minecraft stack calculator</h1>
+<p class="version">Game data: Minecraft Java and Bedrock Editions (stack sizes and container slots are the same in both)</p>
+<p class="lede">How many stacks an item count makes, and how many shulker boxes, chests or inventories it fills. Handy when a build plan or a farm gives you a raw number.</p>
+
+<div class="calc-card">
+<h2 style="margin-top:0">Items to stacks and storage</h2>
+<form class="calc" id="st">
+  <label>Number of items
+    <input type="number" name="items" value="10000" min="0" step="1" inputmode="numeric">
+  </label>
+  <label>Stacks to
+    <select name="size">
+      <option value="64" selected>64 (most blocks and items)</option>
+      <option value="16">16 (ender pearls, eggs, snowballs, signs, empty buckets)</option>
+      <option value="1">1 (tools, armour, potions, shulker boxes)</option>
+    </select>
+  </label>
+</form>
+<div class="result" id="st-out" aria-live="polite"></div>
+</div>
+
+<div class="calc-card">
+<h2 style="margin-top:0">Stacks back to items</h2>
+<form class="calc" id="back">
+  <label>Shulker boxes <small>full</small>
+    <input type="number" name="boxes" value="0" min="0" step="1" inputmode="numeric">
+  </label>
+  <label>Stacks
+    <input type="number" name="stacks" value="12" min="0" step="1" inputmode="numeric">
+  </label>
+  <label>Loose items
+    <input type="number" name="loose" value="0" min="0" step="1" inputmode="numeric">
+  </label>
+  <label>Stacks to
+    <select name="size">
+      <option value="64" selected>64</option>
+      <option value="16">16</option>
+    </select>
+  </label>
+</form>
+<div class="result" id="back-out" aria-live="polite"></div>
+</div>
+{{ad}}
+
+<h2>The numbers to remember</h2>
+<div class="table-wrap"><table class="ex">
+<thead><tr><th>Container</th><th>Slots</th><th>Items, at 64 a stack</th></tr></thead>
+<tbody>
+<tr><td>One stack</td><td>1</td><td>64</td></tr>
+<tr><td>Shulker box, chest or barrel</td><td>27</td><td>1,728</td></tr>
+<tr><td>Your inventory (not armour or off-hand)</td><td>36</td><td>2,304</td></tr>
+<tr><td>Double chest</td><td>54</td><td>3,456</td></tr>
+<tr><td>Double chest full of full shulker boxes</td><td>54 × 27</td><td>93,312</td></tr>
+</tbody></table></div>
+<p>Most items stack to 64. Some, such as ender pearls, eggs, snowballs, signs and empty buckets, stack to 16. Anything with durability (tools, weapons, armour) and a few others (potions, filled buckets, shulker boxes themselves) don't stack at all, so each one takes a whole slot.</p>
+
+<h2>Worked example: 10,000 cobblestone</h2>
+<p>10,000 ÷ 64 = 156 full stacks, with 10,000 − 156 × 64 = <strong>16 left over</strong>. That's <strong>157 slots</strong>. A shulker box holds 27 slots, so 157 ÷ 27 = 5 full boxes and 22 slots in a sixth: <strong>6 shulker boxes</strong>, or <strong>3 double chests</strong> (157 ÷ 54 = 2.9). Measured the way players often do, 10,000 is about 5.79 shulker boxes' worth (10,000 ÷ 1,728).</p>
+<p>The same count of ender pearls would be far bigger: 100 pearls is 6 stacks of 16 and 4 more, so 7 slots.</p>
+
+<h2>Shulker boxes inside shulker boxes</h2>
+<p>You can't put a shulker box inside another one, so the biggest single carry is your inventory full of full shulker boxes, and the biggest storage per block is a double chest (or barrels) full of them: 54 boxes × 1,728 = 93,312 items of a 64-stack item. A shulker box keeps its contents when you break it, which is why players move bulk items in them.</p>
+
+<h2>What this calculator leaves out</h2>
+<ul>
+<li>Bundles, which hold items by weight rather than by slot.</li>
+<li>Stack sizes raised by commands or data components (up to 99 in Java Edition and 127 in Bedrock).</li>
+<li>Hoppers, droppers and other small containers (5 to 9 slots).</li>
+</ul>
+
+<p class="sources">Sources: Minecraft Wiki "Stack" and "Shulker Box" articles, checked 21 December 2026.</p>
+
+<script>
+(function () {
+  var mc = Calc.mc, f = Calc.fmt;
+  Calc.ui("st", function (v) {
+    var size = parseInt(v.size, 10) || 64, r = mc.storage(v.items || 0, size);
+    var stackText = r.stacks + " stack" + (r.stacks === 1 ? "" : "s") + (r.rest ? " + " + r.rest : "");
+    var rows = [[size === 1 ? "Slots" : "Stacks", size === 1 ? f.int(r.slots) : stackText, true],
+      ["Inventory slots used", f.int(r.slots)],
+      ["Shulker boxes", r.shulkers + (r.shulkerSlotsLeft ? (r.shulkersFull ? " (" + r.shulkersFull + " full, " + r.shulkerSlotsLeft + " slots in the last)" : " (" + r.shulkerSlotsLeft + " of its 27 slots)") : "")],
+      ["Double chests", f.int(r.doubleChests)],
+      ["Inventories needed (36 slots)", f.int(r.inventories)]];
+    if (size === 64) rows.push(["In shulker boxes' worth", f.num(r.shulkerEquivalent, 2)]);
+    return Calc.table(rows);
+  });
+  Calc.ui("back", function (v) {
+    var size = parseInt(v.size, 10) || 64;
+    var n = Math.max(0, Math.floor(v.boxes || 0)) * 27 * size + Math.max(0, Math.floor(v.stacks || 0)) * size + Math.max(0, Math.floor(v.loose || 0));
+    return Calc.table([["Items", f.int(n), true], ["Slots", f.int(mc.storage(n, size).slots)]]);
+  });
+})();
+</script>
